@@ -1,53 +1,81 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+export const COLORS = {
+  primary: '#7C3AED',
+  primaryLight: '#9D68F5',
+  primaryDark: '#5B21B6',
+  secondary: '#4F46E5',
+  income: '#10B981',
+  incomeLight: '#D1FAE5',
+  expense: '#F43F5E',
+  expenseLight: '#FFE4E8',
+  warning: '#F59E0B',
+  warningLight: '#FEF3C7',
 
-import { Platform } from 'react-native';
-
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
-export const Colors = {
-  light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
-  },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    bg: '#0C0C1E',
+    bgSecondary: '#12122A',
+    card: '#1A1A32',
+    card2: '#20203C',
+    border: '#2D2D4E',
+    text: '#FFFFFF',
+    textSecondary: '#94A3B8',
+    textMuted: '#4A4A6A',
+  },
+  light: {
+    bg: '#F4F4FF',
+    bgSecondary: '#EBEBFF',
+    card: '#FFFFFF',
+    card2: '#F0EDFF',
+    border: '#E2E8F0',
+    text: '#1A1A2E',
+    textSecondary: '#64748B',
+    textMuted: '#CBD5E1',
   },
 };
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
+export const SPACING = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 48,
+};
+
+export const RADIUS = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 28,
+  full: 999,
+};
+
+export const FONT_SIZE = {
+  xs: 11,
+  sm: 13,
+  md: 15,
+  lg: 17,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+  display: 42,
+};
+
+export const Colors = {
+  light: {
+    text: COLORS.light.text,
+    background: COLORS.light.bg,
+    tint: COLORS.primary,
+    icon: COLORS.light.textSecondary,
+    tabIconDefault: COLORS.light.textSecondary,
+    tabIconSelected: COLORS.primary,
   },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
+  dark: {
+    text: COLORS.dark.text,
+    background: COLORS.dark.bg,
+    tint: COLORS.primary,
+    icon: COLORS.dark.textSecondary,
+    tabIconDefault: COLORS.dark.textSecondary,
+    tabIconSelected: COLORS.primary,
   },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+};

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SMART_WALLET",
-    "slug": "SMART_WALLET",
+    "name": "SPENZA",
+    "slug": "spenza",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "smartwallet",
+    "scheme": "spenza",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
