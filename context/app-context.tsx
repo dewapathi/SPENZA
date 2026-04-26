@@ -14,6 +14,7 @@ interface AppContextType {
   profile: UserProfile;
   loading: boolean;
   addTransaction: (tx: Omit<Transaction, 'id' | 'currency'>) => Promise<void>;
+  updateTransaction: (tx: Transaction) => Promise<void>;
   deleteTransaction: (id: string) => Promise<void>;
   updateProfile: (profile: UserProfile) => Promise<void>;
   refreshTransactions: () => Promise<void>;
@@ -56,6 +57,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  const updateTransaction = useCallback(async (tx: Transaction) => {
+    await StorageService.updateTransaction(tx);
+    setTransactions(prev => prev.map(t => (t.id === tx.id ? tx : t)));
+  }, []);
+
   const deleteTransaction = useCallback(async (id: string) => {
     await StorageService.deleteTransaction(id);
     setTransactions(prev => prev.filter(t => t.id !== id));
@@ -73,6 +79,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         profile,
         loading,
         addTransaction,
+        updateTransaction,
         deleteTransaction,
         updateProfile,
         refreshTransactions,

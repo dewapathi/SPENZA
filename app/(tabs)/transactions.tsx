@@ -16,7 +16,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useApp } from '@/context/app-context';
 import { COLORS, SPACING, RADIUS, FONT_SIZE } from '@/constants/theme';
 import { getCategoryById } from '@/constants/categories';
-import { formatLKR, formatDate, formatDateShort, groupTransactionsByDate } from '@/utils/format';
+import { formatLKR, formatDate, groupTransactionsByDate } from '@/utils/format';
 import { Transaction } from '@/types';
 
 type FilterType = 'all' | 'income' | 'expense';
@@ -67,6 +67,7 @@ export default function TransactionsScreen() {
       <TouchableOpacity
         key={tx.id}
         style={[styles.txRow, { backgroundColor: theme.card }]}
+        onPress={() => router.push({ pathname: '/add-transaction', params: { id: tx.id } })}
         onLongPress={() => handleDelete(tx)}
         activeOpacity={0.7}
       >

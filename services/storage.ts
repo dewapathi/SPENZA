@@ -26,6 +26,14 @@ export const StorageService = {
     );
   },
 
+  async updateTransaction(updated: Transaction): Promise<void> {
+    const existing = await this.getTransactions();
+    await AsyncStorage.setItem(
+      KEYS.TRANSACTIONS,
+      JSON.stringify(existing.map(t => (t.id === updated.id ? updated : t)))
+    );
+  },
+
   async deleteTransaction(id: string): Promise<void> {
     const existing = await this.getTransactions();
     await AsyncStorage.setItem(

@@ -32,16 +32,26 @@ export default function AddTransactionScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const theme = isDark ? COLORS.dark : COLORS.light;
-  const { addTransaction } = useApp();
+  const { addTransaction, updateTransaction, transactions } = useApp();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ type?: string }>();
+
+  const params = useLocalSearchParams<{
+    type?: string;
+    id?: string;
+  }>();
+
+  // Edit mode: find existing transaction by id
+  const existing = params.id
+    ? transactions.find(t => t.id === params.id)
+    : undefined;
+  const isEditMode = !!existing;
 
   const [type, setType] = useState<TransactionType>(
-    (params.type as TransactionType) ?? 'expense'
+    (existing?.type ?? params.type ?? 'expense') as TransactionType
   );
-  const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('');
-  const [note, setNote] = useState('');
+  const [amount, setAmount] = useState(existing ? String(existing.amount) : '');
+  const [category, setCategory] = useState(existing?.category ?? '');
+  const [note, setNote] = useState(existing?.note ?? '');
   const [saving, setSaving] = useState(false);
 
   const categories = type === 'income' ? getIncomeCategories() : getExpenseCategories();
@@ -72,16 +82,27 @@ export default function AddTransactionScreen() {
       Alert.alert('Select Category', 'Please select a category.');
       return;
     }
+
     setSaving(true);
     try {
-      await addTransaction({
-        type,
-        amount: num,
-        category,
-        note: note.trim(),
-        date: new Date().toISOString(),
-        source: 'manual',
-      });
+      if (isEditMode && existing) {
+        await updateTransaction({
+          ...existing,
+          type,
+          amount: num,
+          category,
+          note: note.trim(),
+        });
+      } else {
+        await addTransaction({
+          type,
+          amount: num,
+          category,
+          note: note.trim(),
+          date: new Date().toISOString(),
+          source: 'manual',
+        });
+      }
       router.back();
     } finally {
       setSaving(false);
@@ -100,12 +121,12 @@ export default function AddTransactionScreen() {
       <View style={[styles.handle, { backgroundColor: theme.border }]} />
 
       {/* Header */}
-      <View style={[styles.header, { paddingTop: SPACING.sm }]}>
+      <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.closeBtn}>
           <Ionicons name="close" size={22} color={theme.textSecondary} />
         </TouchableOpacity>
         <Text style={[styles.headerTitle, { color: theme.text }]}>
-          Add Transaction
+          {isEditMode ? 'Edit Transaction' : 'Add Transaction'}
         </Text>
         <TouchableOpacity
           onPress={handleSave}
@@ -131,48 +152,20 @@ export default function AddTransactionScreen() {
           {/* Type Toggle */}
           <View style={[styles.typeToggle, { backgroundColor: theme.card }]}>
             <TouchableOpacity
-              style={[
-                styles.typeBtn,
-                !isIncome && {
-                  backgroundColor: COLORS.expense,
-                },
-              ]}
+              style={[styles.typeBtn, !isIncome && { backgroundColor: COLORS.expense }]}
               onPress={() => { setType('expense'); setCategory(''); }}
             >
-              <Ionicons
-                name="arrow-up"
-                size={16}
-                color={!isIncome ? '#fff' : theme.textSecondary}
-              />
-              <Text
-                style={[
-                  styles.typeBtnText,
-                  { color: !isIncome ? '#fff' : theme.textSecondary },
-                ]}
-              >
+              <Ionicons name="arrow-up" size={16} color={!isIncome ? '#fff' : theme.textSecondary} />
+              <Text style={[styles.typeBtnText, { color: !isIncome ? '#fff' : theme.textSecondary }]}>
                 Expense
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[
-                styles.typeBtn,
-                isIncome && {
-                  backgroundColor: COLORS.income,
-                },
-              ]}
+              style={[styles.typeBtn, isIncome && { backgroundColor: COLORS.income }]}
               onPress={() => { setType('income'); setCategory(''); }}
             >
-              <Ionicons
-                name="arrow-down"
-                size={16}
-                color={isIncome ? '#fff' : theme.textSecondary}
-              />
-              <Text
-                style={[
-                  styles.typeBtnText,
-                  { color: isIncome ? '#fff' : theme.textSecondary },
-                ]}
-              >
+              <Ionicons name="arrow-down" size={16} color={isIncome ? '#fff' : theme.textSecondary} />
+              <Text style={[styles.typeBtnText, { color: isIncome ? '#fff' : theme.textSecondary }]}>
                 Income
               </Text>
             </TouchableOpacity>
@@ -181,10 +174,10 @@ export default function AddTransactionScreen() {
           {/* Amount Display */}
           <LinearGradient colors={gradientColors} style={styles.amountCard}>
             <Text style={styles.amountPrefix}>LKR</Text>
-            <Text style={styles.amountDisplay}>
-              {amount || '0.00'}
+            <Text style={styles.amountDisplay}>{amount || '0.00'}</Text>
+            <Text style={styles.amountHint}>
+              {isEditMode ? 'Edit amount below' : 'Tap numbers below to enter'}
             </Text>
-            <Text style={styles.amountHint}>Tap numbers below to enter</Text>
           </LinearGradient>
 
           {/* Numpad */}
@@ -214,9 +207,7 @@ export default function AddTransactionScreen() {
           </View>
 
           {/* Category Picker */}
-          <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
-            CATEGORY
-          </Text>
+          <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>CATEGORY</Text>
           <View style={styles.catGrid}>
             {categories.map(cat => (
               <TouchableOpacity
@@ -233,12 +224,7 @@ export default function AddTransactionScreen() {
                 onPress={() => setCategory(cat.id)}
                 activeOpacity={0.7}
               >
-                <View
-                  style={[
-                    styles.catIcon,
-                    { backgroundColor: cat.color + (category === cat.id ? '44' : '22') },
-                  ]}
-                >
+                <View style={[styles.catIcon, { backgroundColor: cat.color + (category === cat.id ? '44' : '22') }]}>
                   <Ionicons name={cat.icon as any} size={18} color={cat.color} />
                 </View>
                 <Text
@@ -258,9 +244,7 @@ export default function AddTransactionScreen() {
           </View>
 
           {/* Note */}
-          <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
-            NOTE (OPTIONAL)
-          </Text>
+          <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>NOTE (OPTIONAL)</Text>
           <View style={[styles.noteWrap, { backgroundColor: theme.card }]}>
             <Ionicons name="create-outline" size={18} color={theme.textSecondary} />
             <TextInput
@@ -288,7 +272,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: SPACING.sm,
   },
-
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -376,7 +359,6 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.sm,
     marginTop: SPACING.sm,
   },
-
   catGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
